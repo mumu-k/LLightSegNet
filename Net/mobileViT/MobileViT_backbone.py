@@ -28,7 +28,6 @@ class MoViT(nn.Module):
         self.cro = Cro_Attention5(128,640)
         self.enhance = enhance_net_nopool(3,1)
         self.Conv3x3 = nn.Sequential(
-            # nn.Conv2d(in_channels=1152, out_channels=640, kernel_size=3, padding=1, bias=False),
             nn.Conv2d(in_channels=1280, out_channels=640, kernel_size=3, padding=1, bias=False),
             nn.BatchNorm2d(640),
             nn.ReLU(inplace=True),
@@ -59,23 +58,8 @@ class MoViT(nn.Module):
 
 
         x_aux = self.cro(x4,x_exp)  #512+640,16,16
-        # print(x_aux.shape)
         x_exp = self.Conv3x3(torch.cat([x_exp,x_aux],dim=1))
 
-        # x_exp = self.cro(x4,self.exp(x5)) #640, 16, 16
-
-
-        # x4_1 = F.interpolate(self.con4_1(x4),(128,128),mode='bilinear',align_corners=True)
-        # x3_1 = F.interpolate(self.con3_1(x3),(128,128),mode='bilinear',align_corners=True)
-        # x2_1 = F.interpolate(self.con2_1(x2),(128,128),mode='bilinear',align_corners=True)
-        # x1_1 = F.interpolate(self.con1_1(x1),(128,128),mode='bilinear',align_corners=True)
-        #
-        # x_out = self.con2(torch.cat([x4_1,x3_1,x2_1,x1_1],dim=1))
-        # print(x1.shape)
-        # print(x2.shape)
-        # print(x3.shape)
-        # print(x4.shape)
-        # print(x5.shape)
         out = self.num(x_exp)
         out =  F.interpolate(out,size=(h,w),mode='bilinear',align_corners=True)
 
