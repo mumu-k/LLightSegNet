@@ -47,10 +47,9 @@ class enhance_net_nopool(nn.Module):
         self.scale_factor = scale_factor
         self.downsample = nn.AdaptiveMaxPool2d((scale_factor,scale_factor))
         number_f = 32
-        # self.sa = SpatialAttentionModul()
+
         self.ca = ChannelAttentionModul(2*number_f)
-        # self.apu = AttentionPoolUpsample(number_f,1)
-        # self.eca = eca_layer(number_f)
+
 
         self.e_conv1 = CSDN_Tem(inchannel, number_f)
         self.e_conv2 = CSDN_Tem(number_f, number_f)
@@ -60,9 +59,7 @@ class enhance_net_nopool(nn.Module):
         self.e_conv6 = CSDN_Tem(number_f * 2, number_f)
         self.e_conv7 = CSDN_Tem(number_f * 2, 3)
 
-        # self.cov1x1 = nn.Conv2d(in_channels=number_f,out_channels=128,kernel_size=1,stride=1)
 
-        # self.softmax = nn.Softmax(dim=1)
 
 
     def enhance(self, x, x_r):
@@ -85,7 +82,7 @@ class enhance_net_nopool(nn.Module):
         x5 = self.relu(self.e_conv5(torch.cat([x3, x4], 1)))
         x6 = self.relu(self.e_conv6(torch.cat([x2, x5], 1)))
         x7 = self.relu(self.e_conv7(self.ca(torch.cat([x1, x6], 1))))
-        # x7 = self.e_conv7(self.ca(torch.cat([x1, x6], 1)))
+
         x_r = F.sigmoid(x7)
 
         enhance_image = self.enhance(x_down, x_r)
@@ -142,4 +139,5 @@ if __name__ == '__main__':
     # a = torch.range(1,4,1).reshape([2,2])
     # b = torch.ones([2,2])*2
     # print(torch.pow(b,a))
+
     # print(a)
